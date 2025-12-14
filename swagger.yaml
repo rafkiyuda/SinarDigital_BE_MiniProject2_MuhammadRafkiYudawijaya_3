@@ -1,0 +1,316 @@
+openapi: 3.0.0
+info:
+  title: Mini Project 2 API
+  description: API for managing Authors and Books with image upload support.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3001/api
+    description: Local server
+components:
+  schemas:
+    Author:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        bio:
+          type: string
+        birthDate:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        publishDate:
+          type: string
+          format: date-time
+        coverImage:
+          type: string
+        authorId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AuthorInput:
+      type: object
+      required:
+        - name
+        - birthDate
+      properties:
+        name:
+          type: string
+        bio:
+          type: string
+        birthDate:
+          type: string
+          format: date
+          example: "1990-01-01"
+    BookInput:
+      type: object
+      required:
+        - title
+        - publishDate
+        - authorId
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        publishDate:
+          type: string
+          format: date
+          example: "2023-01-01"
+        authorId:
+          type: integer
+        coverImage:
+          type: string
+          format: binary
+  responses:
+    NotFound:
+      description: The specified resource was not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: integer
+                example: 404
+              message:
+                type: string
+                example: Resource not found
+    InternalError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: integer
+                example: 500
+              message:
+                type: string
+
+paths:
+  /authors:
+    get:
+      summary: Get all authors
+      tags: [Authors]
+      responses:
+        200:
+          description: List of authors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Author'
+    post:
+      summary: Create a new author
+      tags: [Authors]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorInput'
+      responses:
+        201:
+          description: Author created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/Author'
+  /authors/{id}:
+    get:
+      summary: Get author by ID
+      tags: [Authors]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+          description: Author ID
+      responses:
+        200:
+          description: Author details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/Author'
+        404:
+          $ref: '#/components/responses/NotFound'
+    put:
+      summary: Update an author
+      tags: [Authors]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorInput'
+      responses:
+        200:
+          description: Author updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/Author'
+        404:
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Delete an author
+      tags: [Authors]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        200:
+          description: Author deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  message:
+                    type: string
+        404:
+          $ref: '#/components/responses/NotFound'
+
+  /books:
+    get:
+      summary: Get all books
+      tags: [Books]
+      responses:
+        200:
+          description: List of books
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Book'
+    post:
+      summary: Create a new book with cover image
+      tags: [Books]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookInput'
+      responses:
+        201:
+          description: Book created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/Book'
+  /books/{id}:
+    get:
+      summary: Get book by ID
+      tags: [Books]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        200:
+          description: Book details
+        404:
+          $ref: '#/components/responses/NotFound'
+    put:
+      summary: Update a book
+      tags: [Books]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookInput'
+      responses:
+        200:
+          description: Book updated
+        404:
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Delete a book
+      tags: [Books]
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        200:
+          description: Book deleted
+        404:
+          $ref: '#/components/responses/NotFound'
